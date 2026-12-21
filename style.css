@@ -1,0 +1,660 @@
+/* ==========================================================================
+   MTLE Licensure Examination Review Portal — Formal Institutional Stylesheet
+   Aligned with PRC Medical Technologist Licensure Examination (RA 5527)
+   Includes Core Subjects + 5 Full Reinforcement Examinations (700+ Items)
+   Fixes:
+   - Enforced .hidden / pointer-events protection on full-screen overlays
+   - Scoped heading default color with :where() so dark-header .text-white wins
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700;900&display=swap');
+
+/* 1. Design Tokens & Custom Properties
+   -------------------------------------------------------------------------- */
+:root {
+  --navy: #0F2342;
+  --navy-dark: #09172D;
+  --slate-blue: #1E3A5F;
+  --gold: #B48A3E;
+  --gold-mid: #D4B26A;
+  --gold-soft: #E2C27D;
+  --gold-light: #F7F1E3;
+  --gold-border: #E5D3AD;
+
+  --bg-canvas: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-muted: #F8FAFD;
+  --border: #D9E1EC;
+  --border-strong: #C2CEDE;
+  --text-primary: #1A2433;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748B;
+
+  --pass: #157347;
+  --pass-bg: #ECFDF3;
+  --pass-border: #A7F3D0;
+  --warn: #B45309;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+  --fail: #B91C1C;
+  --fail-bg: #FEF2F2;
+  --fail-border: #FECACA;
+  --info: #1D4ED8;
+  --info-bg: #EFF6FF;
+  --info-border: #BFDBFE;
+
+  --font-serif: 'Merriweather', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Oxygen, Ubuntu, Cantarell, sans-serif;
+
+  --container-max: 1200px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-xs: 0 1px 2px rgba(15, 35, 66, 0.05);
+  --shadow-sm: 0 2px 6px rgba(15, 35, 66, 0.06);
+  --shadow-md: 0 6px 18px rgba(15, 35, 66, 0.10);
+  --shadow-lg: 0 14px 32px rgba(9, 23, 45, 0.18);
+
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms ease;
+}
+
+/* 2. Critical Visibility & Click-Through Protection (Fixes Unclickable Buttons)
+   -------------------------------------------------------------------------- */
+.hidden,
+[hidden],
+#auth-loading-overlay.hidden,
+#modal-overlay.hidden,
+#portal-shell.hidden,
+#admin-shell.hidden,
+#auth-view.hidden {
+  display: none !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+#toast-container {
+  pointer-events: none !important;
+}
+
+#toast-container > * {
+  pointer-events: auto;
+}
+
+/* 3. Reset & Base Typography
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: rgba(15, 35, 66, 0.08);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Low-specificity default so Tailwind utility colors (e.g. .text-white) always win */
+:where(h1, h2, h3, h4, .font-serif, .font-serif-formal) {
+  font-family: var(--font-serif);
+  color: var(--navy);
+  margin-top: 0;
+  line-height: 1.3;
+}
+
+header h1,
+header h2,
+header h3,
+.text-white {
+  color: #FFFFFF;
+}
+
+h1 { font-size: 1.625rem; font-weight: 700; }
+h2 { font-size: 1.25rem; font-weight: 700; }
+h3 { font-size: 1.0625rem; font-weight: 700; }
+h4 { font-size: 0.9375rem; font-weight: 700; }
+
+p {
+  margin-top: 0;
+  margin-bottom: 0.875rem;
+}
+
+a {
+  color: var(--slate-blue);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+.tabular-nums,
+td,
+.metric-value,
+.exam-timer,
+.score-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 4. Layout Containers & Reusable Cards
+   -------------------------------------------------------------------------- */
+.portal-main {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.formal-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.formal-card--elevated {
+  box-shadow: var(--shadow-sm);
+}
+
+.formal-card__header {
+  padding: 1rem 1.25rem;
+  background-color: var(--surface-muted);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.formal-card__body {
+  padding: 1.25rem;
+}
+
+.gold-rule {
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold-mid) 50%, var(--gold) 100%);
+}
+
+.navy-rule {
+  border-top: 3px solid var(--navy);
+}
+
+/* 5. Buttons & Form Controls
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--slate-blue);
+  border-color: var(--slate-blue);
+}
+
+.btn-gold {
+  background-color: var(--gold);
+  border-color: var(--gold);
+  color: #FFFFFF;
+}
+
+.btn-gold:hover:not(:disabled) {
+  background-color: #9A7431;
+  border-color: #9A7431;
+}
+
+.btn-outline {
+  background-color: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--navy);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+  border-color: var(--navy);
+}
+
+.btn-danger {
+  background-color: var(--fail);
+  border-color: var(--fail);
+  color: #FFFFFF;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #991B1B;
+  border-color: #991B1B;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgba(15, 35, 66, 0.12);
+}
+
+/* 6. Navigation Bar
+   -------------------------------------------------------------------------- */
+.nav-btn {
+  position: relative;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.nav-btn.active {
+  color: #FFFFFF;
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0.5rem;
+  right: 0.5rem;
+  height: 2px;
+  background-color: var(--gold);
+}
+
+/* 7. Subject Cards, Badges & Filter Bar (Core + 5 Reinforcement Exams)
+   -------------------------------------------------------------------------- */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.subject-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.subject-card:hover {
+  border-color: var(--slate-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+.subject-card--reinforcement {
+  border-left: 4px solid var(--gold);
+  background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 38%);
+}
+
+.subject-card--reinforcement:hover {
+  border-color: var(--gold);
+  box-shadow: 0 4px 12px rgba(180, 138, 62, 0.14);
+}
+
+.badge-reinforcement {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--gold-light);
+  border: 1px solid var(--gold-border);
+  color: #8A651F;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-core {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background-color: #EEF3FA;
+  border: 1px solid #D4DFEE;
+  color: var(--navy);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.status-badge--pass { background-color: var(--pass-bg); color: var(--pass); border-color: var(--pass-border); }
+.status-badge--warn { background-color: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+.status-badge--fail { background-color: var(--fail-bg); color: var(--fail); border-color: var(--fail-border); }
+.status-badge--neutral { background-color: var(--surface-muted); color: var(--text-muted); border-color: var(--border); }
+
+.day-filter-btn {
+  white-space: nowrap;
+  cursor: pointer;
+  line-height: 1.25;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.day-filter-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.day-filter-btn.active {
+  background-color: var(--navy);
+  color: #FFFFFF;
+}
+
+/* 8. Examination Room, Options & Navigator
+   -------------------------------------------------------------------------- */
+.option-card {
+  cursor: pointer;
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.option-card:hover {
+  border-color: var(--slate-blue);
+  background-color: var(--surface-muted);
+}
+
+.option-card.selected {
+  border-color: var(--navy);
+  background-color: #EEF3FA;
+  box-shadow: inset 3px 0 0 var(--navy);
+}
+
+.option-card.correct {
+  background-color: var(--pass-bg);
+  border-color: var(--pass);
+  box-shadow: inset 4px 0 0 var(--pass);
+}
+
+.option-card.incorrect {
+  background-color: var(--fail-bg);
+  border-color: var(--fail);
+  box-shadow: inset 4px 0 0 var(--fail);
+}
+
+.q-nav-cell {
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.q-nav-cell.answered {
+  background-color: var(--navy);
+  border-color: var(--navy);
+  color: #FFFFFF;
+}
+
+.q-nav-cell.flagged {
+  background-color: var(--warn-bg);
+  border-color: var(--warn);
+  color: var(--warn);
+}
+
+.q-nav-cell.current {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* 9. Embedded Lab Tables & Figures
+   -------------------------------------------------------------------------- */
+.exam-table-wrap,
+#exam-q-table,
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+
+.exam-table,
+#exam-q-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.875rem;
+}
+
+.exam-table th,
+.exam-table td,
+#exam-q-table th,
+#exam-q-table td {
+  border: 1px solid #CBD5E1;
+  padding: 0.45rem 0.65rem;
+  text-align: center;
+}
+
+.exam-table th,
+#exam-q-table thead th {
+  background-color: var(--navy);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+#exam-q-image img,
+.exam-inline-figure img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.75rem auto;
+  border: 1px solid #CBD5E1;
+  border-radius: 6px;
+  background-color: #FFFFFF;
+  padding: 0.25rem;
+}
+
+/* 10. Grouped History Dropdown (<optgroup>)
+   -------------------------------------------------------------------------- */
+#history-subject-filter optgroup {
+  font-weight: 700;
+  color: var(--navy);
+  background-color: #F8FAFC;
+  font-style: normal;
+}
+
+#history-subject-filter option {
+  font-weight: 400;
+  color: #1E293B;
+  background-color: #FFFFFF;
+}
+
+/* 11. Loading Overlay, Sync Dot & Modal
+   -------------------------------------------------------------------------- */
+#auth-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+#modal-overlay {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+.sync-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+@keyframes pulseSync {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.sync-pulse {
+  animation: pulseSync 1.4s ease-in-out infinite;
+}
+
+/* 12. Chat, Admin Console & Floating Button
+   -------------------------------------------------------------------------- */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #CBD5E1 transparent;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.chat-scroll::-webkit-scrollbar-track { background: transparent; }
+.chat-scroll::-webkit-scrollbar-thumb { background-color: #CBD5E1; border-radius: 9999px; }
+
+#taker-chat-messages,
+#admin-chat-messages {
+  background-color: var(--surface-muted);
+  background-image: radial-gradient(rgba(15, 35, 66, 0.04) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+#floating-chat-btn {
+  box-shadow: 0 10px 24px -6px rgba(15, 35, 66, 0.42), 0 0 0 2px rgba(180, 138, 62, 0.55);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.15s ease;
+}
+
+#floating-chat-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -6px rgba(15, 35, 66, 0.52), 0 0 0 2px rgba(212, 178, 106, 0.85);
+}
+
+#admin-cohort-tbody tr { cursor: pointer; }
+#admin-cohort-tbody tr:hover,
+#admin-base-takers-tbody tr:hover,
+#admin-board-tbody tr:hover,
+#admin-sub-tbody tr:hover,
+#admin-takers-tbody tr:hover {
+  background-color: #F4F7FC;
+}
+
+#profile-avatar-initials {
+  background: linear-gradient(135deg, var(--navy) 0%, var(--slate-blue) 100%);
+  border: 2px solid var(--gold);
+  box-shadow: 0 4px 12px rgba(15, 35, 66, 0.16);
+}
+
+/* 13. Responsive Breakpoints
+   -------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  #view-chat > .formal-card {
+    height: calc(100dvh - 10.5rem);
+    min-height: 460px;
+  }
+}
+
+@media (max-width: 768px) {
+  .subject-grid { grid-template-columns: 1fr; }
+  #floating-chat-btn {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    right: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  input, select, textarea { font-size: 16px !important; }
+  .day-filter-btn { padding: 0.35rem 0.6rem; font-size: 0.7rem; }
+  .option-card { min-height: 50px; }
+  .q-nav-cell { min-height: 38px; }
+}
+
+/* 14. Print Stylesheet
+   -------------------------------------------------------------------------- */
+@media print {
+  @page { size: A4 portrait; margin: 14mm; }
+  .no-print { display: none !important; }
+  body { background: #FFFFFF !important; color: #000000; }
+  .formal-card {
+    box-shadow: none !important;
+    border-color: #94A3B8 !important;
+    break-inside: avoid;
+  }
+}

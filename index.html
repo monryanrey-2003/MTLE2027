@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0F2342">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>MTLE Licensure Examination Preparation Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700;900&display=swap');
+
+    :root {
+      --navy: #0F2342;
+      --navy-dark: #09172D;
+      --slate-blue: #1E3A5F;
+      --gold: #B48A3E;
+      --gold-mid: #D4B26A;
+      --gold-soft: #E2C27D;
+      --gold-light: #F7F1E3;
+      --gold-border: #E5D3AD;
+      --bg-canvas: #F4F6F9;
+      --surface: #FFFFFF;
+      --surface-muted: #F8FAFD;
+      --border: #D9E1EC;
+      --border-strong: #C2CEDE;
+      --text-primary: #1A2433;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --text-subtle: #64748B;
+      --pass: #157347;
+      --warn: #B45309;
+      --fail: #B91C1C;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: rgba(15, 35, 66, 0.08);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-formal {
+      font-family: 'Merriweather', Georgia, 'Times New Roman', serif;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .formal-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      box-shadow: 0 1px 2px rgba(15, 35, 66, 0.04);
+    }
+
+    .gold-rule {
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold) 0%, #D4B26A 50%, var(--gold) 100%);
+    }
+
+    .nav-btn {
+      position: relative;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .nav-btn.active {
+      color: #FFFFFF;
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+    .nav-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0.5rem;
+      right: 0.5rem;
+      height: 2px;
+      background-color: var(--gold);
+    }
+
+    .option-card {
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .option-card:hover {
+      border-color: #1E3A5F;
+      background-color: #F8FAFD;
+    }
+    .option-card.selected {
+      border-color: #0F2342;
+      background-color: #EEF3FA;
+      box-shadow: inset 3px 0 0 #0F2342;
+    }
+
+    .q-nav-cell { transition: all 0.12s ease; }
+
+    .exam-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.875rem;
+    }
+    .exam-table th, .exam-table td {
+      border: 1px solid #CBD5E1;
+      padding: 0.45rem 0.65rem;
+      text-align: center;
+    }
+    .exam-table th {
+      background-color: #F1F5F9;
+      font-weight: 600;
+      color: #0F2342;
+    }
+
+    button, a, input, select, textarea { touch-action: manipulation; }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseSync {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .sync-pulse { animation: pulseSync 1.4s ease-in-out infinite; }
+
+    .chat-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #CBD5E1 transparent;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .day-filter-btn {
+      white-space: nowrap;
+      cursor: pointer;
+      line-height: 1.25;
+    }
+    .day-filter-btn:focus-visible {
+      outline: 2px solid #B48A3E;
+      outline-offset: 1px;
+    }
+
+    #history-subject-filter optgroup {
+      font-weight: 700;
+      color: #0F2342;
+      background-color: #F8FAFC;
+    }
+    #history-subject-filter option {
+      font-weight: 400;
+      color: #1E293B;
+      background-color: #FFFFFF;
+    }
+
+    #taker-chat-messages, #admin-chat-messages {
+      background-color: #F8FAFD;
+      background-image: radial-gradient(rgba(15, 35, 66, 0.04) 1px, transparent 1px);
+      background-size: 18px 18px;
+    }
+
+    #floating-chat-btn {
+      box-shadow: 0 10px 24px -6px rgba(15, 35, 66, 0.42), 0 0 0 2px rgba(180, 138, 62, 0.55);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.15s ease;
+    }
+    #floating-chat-btn:hover { transform: translateY(-2px); }
+
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+      .option-card { min-height: 50px; }
+      .q-nav-cell { min-height: 38px; }
+      .day-filter-btn { padding: 0.35rem 0.6rem; font-size: 0.7rem; }
+      body { padding-bottom: env(safe-area-inset-bottom); }
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #FFFFFF !important; }
+      .formal-card { box-shadow: none !important; border-color: #94A3B8 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Initial Cloud Session Loading Overlay -->
+  <div id="auth-loading-overlay" class="fixed inset-0 z-50 bg-[#F4F6F9] flex flex-col items-center justify-center p-6 text-center no-print">
+    <div class="w-12 h-12 rounded-full bg-[#0F2342] border-2 border-[#B48A3E] flex items-center justify-center mb-3 shadow-md">
+      <svg class="w-6 h-6 text-[#E2C27D] animate-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 2L3 7v6c0 5.25 3.83 10.16 9 11 5.17-.84 9-5.75 9-11V7l-9-5z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <p class="font-serif-formal text-base font-bold text-[#0F2342]">MTLE Preparation Portal</p>
+    <p class="text-xs text-slate-500 mt-1">Connecting to cloud sync &amp; verifying session...</p>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 sm:max-w-sm z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- In-Page Modal Overlay -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4 no-print">
+    <div id="modal-box" class="bg-white border border-slate-300 rounded-lg max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="bg-[#0F2342] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <h3 id="modal-title" class="font-serif-formal text-base font-bold tracking-wide">Confirmation</h3>
+        <button id="modal-close-btn" type="button" class="text-slate-300 hover:text-white p-1" aria-label="Close modal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 text-sm text-slate-700 leading-relaxed overflow-y-auto"></div>
+      <div id="modal-actions" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- AUTHENTICATION GATE (EXAMINEE & ADMIN LOG IN / SIGN UP)   -->
+  <!-- ========================================================= -->
+  <div id="auth-view" class="min-h-screen flex flex-col">
+    <header class="bg-[#0F2342] text-white border-b-2 border-[#B48A3E]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-[#1E3A5F] border border-[#B48A3E] flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-[#E2C27D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 2L3 7v6c0 5.25 3.83 10.16 9 11 5.17-.84 9-5.75 9-11V7l-9-5z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-[#E2C27D] font-semibold">Republic Act No. 5527 Aligned</p>
+            <h1 class="font-serif-formal text-base sm:text-lg font-bold tracking-tight">MTLE Licensure Examination Review Portal</h1>
+          </div>
+        </div>
+        <span class="hidden md:inline-block text-xs text-slate-300 border border-slate-600 rounded px-2.5 py-1">
+          Official Board Simulation System
+        </span>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <section class="lg:col-span-7 space-y-6">
+        <div class="formal-card p-6 sm:p-8">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1E3A5F] bg-[#EEF3FA] px-3 py-1 rounded border border-[#D4DFEE] mb-4">
+            <i data-lucide="award" class="w-3.5 h-3.5 text-[#B48A3E]"></i>
+            Medical Technologist Licensure Examination Preparation
+          </div>
+          <h2 class="font-serif-formal text-2xl sm:text-3xl font-bold text-[#0F2342] leading-snug mb-3">
+            Structured Board Assessment &amp; Rating Simulation
+          </h2>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
+            Prepare for the Philippine Medical Technologist Licensure Examination (MTLE) with separated core subject assessments, 5 full Reinforcement Examinations (700 additional drill items), multi-attempt score tracking, real-time messaging, and official weighted rating computation under Republic Act No. 5527.
+          </p>
+
+          <div class="border border-slate-200 rounded-md overflow-hidden mb-5">
+            <div class="bg-[#0F2342] text-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider flex justify-between">
+              <span>Official PRC MTLE Board Subjects</span>
+              <span>Relative Weight</span>
+            </div>
+            <div class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <div class="px-4 py-2.5 flex justify-between items-center bg-white">
+                <div><span class="font-semibold text-slate-800">Clinical Chemistry</span> <span class="text-slate-500 block sm:inline sm:ml-1.5">(Core 200 + Reinf. 200 items)</span></div>
+                <span class="font-semibold text-[#0F2342] tabular-nums">20%</span>
+              </div>
+              <div class="px-4 py-2.5 flex justify-between items-center bg-slate-50/60">
+                <div><span class="font-semibold text-slate-800">Microbiology &amp; Parasitology</span> <span class="text-slate-500 block sm:inline sm:ml-1.5">(Bact. &amp; Myco/Viro/Para — 200 items)</span></div>
+                <span class="font-semibold text-[#0F2342] tabular-nums">20%</span>
+              </div>
+              <div class="px-4 py-2.5 flex justify-between items-center bg-white">
+                <div><span class="font-semibold text-slate-800">Hematology</span> <span class="text-slate-500 block sm:inline sm:ml-1.5">(Core 200 + Reinf. 200 items)</span></div>
+                <span class="font-semibold text-[#0F2342] tabular-nums">20%</span>
+              </div>
+              <div class="px-4 py-2.5 flex justify-between items-center bg-slate-50/60">
+                <div><span class="font-semibold text-slate-800">Blood Banking &amp; Serology</span> <span class="text-slate-500 block sm:inline sm:ml-1.5">(BB &amp; Immuno/Sero — 200 items)</span></div>
+                <span class="font-semibold text-[#0F2342] tabular-nums">20%</span>
+              </div>
+              <div class="px-4 py-2.5 flex justify-between items-center bg-white">
+                <div><span class="font-semibold text-slate-800">Clinical Microscopy</span> <span class="text-slate-500 block sm:inline sm:ml-1.5">(Core 150 + UA 100 + OBF 100 items)</span></div>
+                <span class="font-semibold text-[#0F2342] tabular-nums">10%</span>
+              </div>
+              <div class="px-4 py-2.5 flex justify-between items-center bg-slate-50/60">
+                <div><span class="font-semibold text-slate-800">Histopathologic Techniques, MT Laws &amp; Ethics</span> <span class="text-slate-500 block sm:inline sm:ml-1.5">(Core 150 + Reinf. 100 items)</span></div>
+                <span class="font-semibold text-[#0F2342] tabular-nums">10%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#F7F1E3]/70 border border-[#E5D3AD] rounded-md p-4 text-xs text-slate-700 space-y-1.5">
+            <p class="font-semibold text-[#0F2342] uppercase tracking-wider text-[11px]">Statutory Passing Criteria (RA 5527, Section 19)</p>
+            <p>• General Weighted Average (GWA) of at least <strong>75.00%</strong> across all board subjects.</p>
+            <p>• No rating below <strong>50.00%</strong> in any major subject (20% weight subjects).</p>
+            <p>• Must not fail (&lt;75%) in <strong>60% or more</strong> of subjects computed according to relative weights.</p>
+            <p class="text-slate-600 pt-1">Note: Candidates with a GWA of <strong>70.00%–74.99%</strong> qualify for Medical Laboratory Technician (MLT) registration under Section 21.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="lg:col-span-5">
+        <div class="formal-card overflow-hidden">
+          <div class="gold-rule"></div>
+          <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+            <button id="tab-login-btn" type="button" class="py-3.5 text-sm font-semibold text-[#0F2342] bg-white border-b-2 border-[#0F2342] transition">Portal Log In</button>
+            <button id="tab-signup-btn" type="button" class="py-3.5 text-sm font-semibold text-slate-500 hover:text-[#0F2342] border-b-2 border-transparent transition">Create Account</button>
+          </div>
+
+          <form id="login-form" class="p-6 sm:p-7 space-y-4">
+            <div>
+              <h3 class="font-serif-formal text-lg font-bold text-[#0F2342]">Sign In to the Portal</h3>
+              <p class="text-xs text-slate-500 mt-1">Examinees sign in with email; administrators sign in with their admin username.</p>
+            </div>
+            <div id="login-error" class="hidden bg-red-50 border border-red-200 text-red-800 text-xs px-3.5 py-2.5 rounded"></div>
+            <div>
+              <label for="login-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address or Admin Username</label>
+              <input id="login-email" type="text" required autocomplete="username" placeholder="examinee@example.com or ADMIN" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+            </div>
+            <div>
+              <label for="login-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+              <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+            </div>
+            <button id="login-submit-btn" type="submit" class="w-full min-h-[44px] py-2.5 px-4 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-sm font-semibold rounded-md transition flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span id="login-submit-label">Log In to Portal</span>
+            </button>
+            <p class="text-xs text-center text-slate-500 pt-2">
+              New examinee? <button type="button" id="switch-to-signup" class="text-[#0F2342] font-semibold underline hover:text-[#1E3A5F]">Register an examinee account</button>
+            </p>
+          </form>
+
+          <form id="signup-form" class="p-6 sm:p-7 space-y-4 hidden">
+            <div>
+              <h3 class="font-serif-formal text-lg font-bold text-[#0F2342]">Examinee Registration</h3>
+              <p class="text-xs text-slate-500 mt-1">Create a personal examinee profile to track all subject takes and ratings.</p>
+            </div>
+            <div id="signup-error" class="hidden bg-red-50 border border-red-200 text-red-800 text-xs px-3.5 py-2.5 rounded"></div>
+            <div>
+              <label for="signup-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+              <input id="signup-name" type="text" required placeholder="e.g., Maria Clara Santos" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+            </div>
+            <div>
+              <label for="signup-email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Address</label>
+              <input id="signup-email" type="email" required autocomplete="email" placeholder="examinee@example.com" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="signup-school" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">School / Review Center</label>
+                <input id="signup-school" type="text" placeholder="Optional" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              </div>
+              <div>
+                <label for="signup-target" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Target MTLE</label>
+                <select id="signup-target" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                  <option value="March 2027 MTLE">March 2027 MTLE</option>
+                  <option value="August 2027 MTLE">August 2027 MTLE</option>
+                  <option value="March 2028 MTLE">March 2028 MTLE</option>
+                  <option value="August 2028 MTLE">August 2028 MTLE</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="signup-password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                <input id="signup-password" type="password" required minlength="6" placeholder="Min. 6 characters" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              </div>
+              <div>
+                <label for="signup-confirm" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Confirm Password</label>
+                <input id="signup-confirm" type="password" required minlength="6" placeholder="Re-enter password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              </div>
+            </div>
+            <button id="signup-submit-btn" type="submit" class="w-full min-h-[44px] py-2.5 px-4 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-sm font-semibold rounded-md transition flex items-center justify-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              <span id="signup-submit-label">Create Examinee Account</span>
+            </button>
+            <p class="text-xs text-center text-slate-500 pt-1">
+              Already registered? <button type="button" id="switch-to-login" class="text-[#0F2342] font-semibold underline hover:text-[#1E3A5F]">Sign in here</button>
+            </p>
+          </form>
+
+          <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            <span>Accounts, exam scores, and messages sync securely in real time across all your devices via Firebase Cloud.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MAIN AUTHENTICATED EXAMINEE PORTAL                        -->
+  <!-- ========================================================= -->
+  <div id="portal-shell" class="hidden min-h-screen flex-col">
+    <header class="bg-[#0F2342] text-white border-b-2 border-[#B48A3E] sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#1E3A5F] border border-[#B48A3E] flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-[#E2C27D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 2L3 7v6c0 5.25 3.83 10.16 9 11 5.17-.84 9-5.75 9-11V7l-9-5z"/>
+                <path d="M9 12l2 2 4-4"/>
+              </svg>
+            </div>
+            <div class="truncate">
+              <p class="text-[10px] uppercase tracking-[0.16em] text-[#E2C27D] font-semibold leading-none">MTLE Preparation Portal</p>
+              <h1 class="font-serif-formal text-sm sm:text-base font-bold truncate mt-0.5">Board Examination Simulator</h1>
+            </div>
+          </div>
+
+          <nav class="hidden lg:flex items-center gap-1 h-16">
+            <button type="button" data-nav="subjects" class="nav-btn active h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="book-open" class="w-4 h-4"></i> Subjects
+            </button>
+            <button type="button" data-nav="summary" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i> MTLE Summary
+            </button>
+            <button type="button" data-nav="history" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="history" class="w-4 h-4"></i> History
+            </button>
+            <button type="button" data-nav="chat" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="message-square" class="w-4 h-4"></i> Messages
+              <span id="nav-chat-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-[#B48A3E] text-white text-[10px] font-bold leading-none tabular-nums">0</span>
+            </button>
+            <button type="button" data-nav="profile" class="nav-btn h-full px-3.5 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-1.5">
+              <i data-lucide="user-cog" class="w-4 h-4"></i> Profile
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div id="sync-status-pill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-slate-200" title="Multi-device Cloud Sync status">
+              <span id="sync-status-dot" class="sync-dot bg-emerald-400"></span>
+              <span id="sync-status-text">Cloud Synced</span>
+            </div>
+            <button id="header-profile-btn" type="button" class="hidden sm:block text-right hover:opacity-85 transition" title="Edit Profile">
+              <p id="header-user-name" class="text-xs font-semibold text-white leading-tight"></p>
+              <p id="header-user-id" class="text-[11px] text-[#E2C27D] tabular-nums"></p>
+            </button>
+            <button id="logout-btn" type="button" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white border border-slate-500 hover:border-slate-300 rounded transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Sign Out</span>
+            </button>
+            <button id="mobile-menu-btn" type="button" class="lg:hidden min-h-[38px] min-w-[38px] p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded flex items-center justify-center" aria-label="Toggle Menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-2 border-t border-slate-700 space-y-1.5">
+          <div class="px-3 py-2 rounded bg-white/5 flex items-center justify-between gap-2 mb-1">
+            <div class="min-w-0">
+              <p id="mobile-user-name" class="text-xs font-semibold text-white truncate"></p>
+              <p id="mobile-user-id" class="text-[11px] text-slate-300 tabular-nums"></p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-medium text-slate-200 shrink-0">
+              <span id="mobile-sync-dot" class="sync-dot bg-emerald-400"></span>
+              <span id="mobile-sync-text">Synced</span>
+            </span>
+          </div>
+          <button type="button" data-nav="subjects" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-white bg-white/10 flex items-center gap-2">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Subject Exams
+          </button>
+          <button type="button" data-nav="summary" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> MTLE Ratings Summary
+          </button>
+          <button type="button" data-nav="history" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4"></i> Score History
+          </button>
+          <button type="button" data-nav="chat" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2"><i data-lucide="message-square" class="w-4 h-4"></i> Messages with Admin</span>
+            <span id="mobile-chat-badge" class="hidden px-2 py-0.5 rounded-full bg-[#B48A3E] text-white text-[10px] font-bold tabular-nums">0</span>
+          </button>
+          <button type="button" data-nav="profile" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2">
+            <i data-lucide="user-cog" class="w-4 h-4"></i> My Profile
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- VIEW 1: SUBJECT EXAMS DASHBOARD -->
+      <section id="view-subjects" class="space-y-6">
+        <div class="formal-card p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-l-4 border-l-[#0F2342]">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-[#B48A3E]">Examinee Dashboard</p>
+            <h2 id="dash-welcome-name" class="font-serif-formal text-xl sm:text-2xl font-bold text-[#0F2342] mt-0.5"></h2>
+            <p id="dash-welcome-meta" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5 text-center min-w-[105px]">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Total Takes</p>
+              <p id="dash-total-takes" class="text-lg font-bold text-[#0F2342] tabular-nums">0</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-md px-4 py-2.5 text-center min-w-[120px]">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Current GWA</p>
+              <p id="dash-current-gwa" class="text-lg font-bold text-[#0F2342] tabular-nums">—</p>
+            </div>
+            <button id="dash-goto-summary" type="button" class="px-4 py-2.5 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-xs sm:text-sm font-semibold rounded-md transition flex items-center gap-2">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              Board Rating Summary
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-serif-formal text-lg font-bold text-[#0F2342]">Separated Subject &amp; Reinforcement Examinations</h3>
+            <p class="text-xs text-slate-600">Select any core subject or reinforcement drill below to begin. You may take exams multiple times and submit at any item.</p>
+          </div>
+          <div class="inline-flex flex-wrap rounded-md border border-slate-300 bg-white p-0.5 self-start gap-0.5">
+            <button type="button" data-day-filter="all" class="day-filter-btn px-3 py-1.5 text-xs font-semibold rounded bg-[#0F2342] text-white">All (15)</button>
+            <button type="button" data-day-filter="core" class="day-filter-btn px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Core (10)</button>
+            <button type="button" data-day-filter="reinforcement" class="day-filter-btn px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Reinforcement (5)</button>
+            <button type="button" data-day-filter="Day 1" class="day-filter-btn px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Day 1 (8)</button>
+            <button type="button" data-day-filter="Day 2" class="day-filter-btn px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Day 2 (7)</button>
+          </div>
+        </div>
+
+        <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- VIEW 2: EXAMINATION ROOM -->
+      <section id="view-exam" class="hidden space-y-5">
+        <div class="formal-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3 border-t-4 border-t-[#0F2342] sticky top-[4.15rem] z-20">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="exam-badge-day" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EEF3FA] text-[#0F2342] border border-[#D4DFEE]"></span>
+              <span id="exam-badge-weight" class="text-[10px] font-semibold uppercase tracking-wider text-slate-500"></span>
+            </div>
+            <h2 id="exam-subject-title" class="font-serif-formal text-base sm:text-lg font-bold text-[#0F2342] truncate mt-0.5"></h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-xs font-semibold text-slate-700 tabular-nums">
+              <i data-lucide="clock" class="w-3.5 h-3.5 text-[#1E3A5F]"></i>
+              <span id="exam-timer-display">02:00:00</span>
+            </div>
+            <div class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded text-xs font-semibold text-slate-700 tabular-nums">
+              Answered: <span id="exam-answered-count" class="text-[#0F2342]">0</span> / <span id="exam-total-count">100</span>
+            </div>
+            <button id="exam-toggle-nav-btn" type="button" class="lg:hidden px-3 py-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 rounded flex items-center gap-1.5">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i> Items
+            </button>
+            <button id="exam-submit-btn" type="button" class="px-4 py-1.5 bg-[#B48A3E] hover:bg-[#9C752F] text-white text-xs sm:text-sm font-semibold rounded transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i> Submit Exam
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 xl:col-span-9 formal-card p-5 sm:p-8 space-y-6">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+              <div class="flex items-center gap-2.5">
+                <span id="exam-q-number" class="px-2.5 py-1 bg-[#0F2342] text-white text-xs font-bold rounded tabular-nums">Item 1</span>
+                <span id="exam-q-status-tag" class="text-xs font-medium text-slate-500">Unanswered</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="exam-flag-btn" type="button" class="px-2.5 py-1 text-xs font-medium border border-slate-300 rounded text-slate-600 hover:bg-amber-50 hover:border-amber-400 hover:text-amber-800 transition flex items-center gap-1.5">
+                  <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                  <span>Flag</span>
+                </button>
+                <button id="exam-clear-btn" type="button" class="px-2.5 py-1 text-xs font-medium border border-slate-300 rounded text-slate-600 hover:bg-slate-100 transition">Clear Choice</button>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <p id="exam-q-stem" class="text-base sm:text-[17px] text-slate-900 leading-relaxed font-medium"></p>
+              <div id="exam-q-media" class="hidden"></div>
+            </div>
+
+            <div id="exam-choices-list" class="space-y-2.5"></div>
+
+            <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+              <button id="exam-prev-btn" type="button" class="min-h-[44px] px-4 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-md transition flex items-center gap-1.5 disabled:opacity-40">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+              </button>
+              <p class="text-[11px] text-slate-500 hidden sm:block">You may click <strong>Submit Exam</strong> at any item to record your score immediately.</p>
+              <button id="exam-next-btn" type="button" class="min-h-[44px] px-4 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-sm font-semibold rounded-md transition flex items-center gap-1.5 disabled:opacity-40">
+                Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <aside id="exam-nav-panel" class="hidden lg:block lg:col-span-4 xl:col-span-3 formal-card p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Item Navigator</h3>
+              <button id="exam-exit-btn" type="button" class="text-[11px] text-red-700 hover:underline font-medium">Exit Without Saving</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px] text-slate-600 pb-1">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#0F2342] inline-block"></span>Answered</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span>Flagged</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-white border border-slate-300 inline-block"></span>Unanswered</span>
+            </div>
+            <div id="exam-nav-grid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-1.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ATTEMPT RESULT & ITEM REVIEW -->
+      <section id="view-review" class="hidden space-y-6">
+        <div class="formal-card overflow-hidden">
+          <div class="bg-[#0F2342] text-white px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] uppercase tracking-widest text-[#E2C27D] font-semibold">Official Assessment Result</p>
+              <h2 id="review-title" class="font-serif-formal text-lg sm:text-xl font-bold mt-0.5"></h2>
+              <p id="review-meta" class="text-xs text-slate-300 mt-0.5"></p>
+            </div>
+            <div id="review-status-seal" class="px-4 py-1.5 rounded font-bold text-xs uppercase tracking-wider"></div>
+          </div>
+
+          <div class="p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 bg-slate-50/70 border-b border-slate-200">
+            <div class="bg-white border border-slate-200 rounded p-3.5 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Board Rating</p>
+              <p id="rev-board-rating" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-0.5">0.00%</p>
+              <p class="text-[10px] text-slate-400">of total items</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded p-3.5 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Attempted Accuracy</p>
+              <p id="rev-attempted-acc" class="text-2xl font-bold text-[#1E3A5F] tabular-nums mt-0.5">0.00%</p>
+              <p class="text-[10px] text-slate-400">of answered items</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded p-3.5 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Correct</p>
+              <p id="rev-correct" class="text-2xl font-bold text-emerald-700 tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded p-3.5 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Incorrect</p>
+              <p id="rev-incorrect" class="text-2xl font-bold text-red-700 tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded p-3.5 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Unanswered</p>
+              <p id="rev-unanswered" class="text-2xl font-bold text-slate-500 tabular-nums mt-0.5">0</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded p-3.5 text-center">
+              <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Time Spent</p>
+              <p id="rev-time" class="text-xl font-bold text-slate-700 tabular-nums mt-1">00:00</p>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 flex flex-wrap items-center justify-between gap-3 bg-white">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-rev-filter="all" class="rev-filter-btn px-3 py-1.5 text-xs font-semibold rounded bg-[#0F2342] text-white">All Items</button>
+              <button type="button" data-rev-filter="attempted" class="rev-filter-btn px-3 py-1.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 hover:bg-slate-200">Attempted Only</button>
+              <button type="button" data-rev-filter="incorrect" class="rev-filter-btn px-3 py-1.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 hover:bg-slate-200">Incorrect</button>
+              <button type="button" data-rev-filter="correct" class="rev-filter-btn px-3 py-1.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 hover:bg-slate-200">Correct</button>
+              <button type="button" data-rev-filter="unanswered" class="rev-filter-btn px-3 py-1.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 hover:bg-slate-200">Unanswered</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button id="rev-retake-btn" type="button" class="px-3.5 py-1.5 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-xs font-semibold rounded transition">Retake Exam</button>
+              <button id="rev-summary-btn" type="button" class="px-3.5 py-1.5 border border-[#0F2342] text-[#0F2342] hover:bg-slate-50 text-xs font-semibold rounded transition">MTLE Summary</button>
+              <button id="rev-back-btn" type="button" class="px-3.5 py-1.5 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold rounded transition">Back to Subjects</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="review-items-list" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 4: MTLE SUMMARY & BOARD RATINGS -->
+      <section id="view-summary" class="hidden space-y-6">
+        <div class="formal-card p-6 border-t-4 border-t-[#0F2342]">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+            <div>
+              <p class="text-[11px] uppercase tracking-widest text-[#B48A3E] font-semibold">Republic Act No. 5527 — Section 19 Evaluation</p>
+              <h2 class="font-serif-formal text-xl sm:text-2xl font-bold text-[#0F2342] mt-0.5">MTLE Board Rating Summary</h2>
+              <p id="summary-examinee-line" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 no-print">
+              <div class="inline-flex rounded-md border border-slate-300 bg-slate-50 p-0.5">
+                <button type="button" id="mode-latest-btn" class="px-3 py-1.5 text-xs font-semibold rounded bg-[#0F2342] text-white">Latest Take</button>
+                <button type="button" id="mode-best-btn" class="px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Best Take</button>
+              </div>
+              <button id="print-summary-btn" type="button" class="px-3.5 py-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded flex items-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Rating Sheet
+              </button>
+            </div>
+          </div>
+
+          <div id="summary-verdict-banner" class="mt-5 p-5 rounded-md border flex flex-col sm:flex-row sm:items-center justify-between gap-4"></div>
+          <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-4" id="summary-criteria-cards"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 formal-card overflow-hidden">
+            <div class="bg-[#0F2342] text-white px-5 py-3 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider">Official 6 Board Subject Ratings (Weighted)</h3>
+              <span class="text-[11px] text-[#E2C27D]">Passing: 75.00%</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                    <th class="py-3 px-4">Board Subject</th>
+                    <th class="py-3 px-3 text-center">Type</th>
+                    <th class="py-3 px-3 text-right">Weight</th>
+                    <th class="py-3 px-3 text-right">Rating</th>
+                    <th class="py-3 px-3 text-right">Weighted</th>
+                    <th class="py-3 px-4 text-center">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody id="summary-board-tbody" class="divide-y divide-slate-200"></tbody>
+                <tfoot id="summary-board-tfoot" class="bg-slate-50 border-t-2 border-[#0F2342] font-bold"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 formal-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Board Subject Rating Profile</h3>
+              <span class="text-[11px] text-slate-500">Dashed: 75% Pass / 50% Floor</span>
+            </div>
+            <div class="relative h-72">
+              <canvas id="ratings-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="formal-card overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Individual Assessment Breakdown (10 Core Subjects)</h3>
+            <span class="text-[11px] text-slate-500">Includes multiple takes per subject</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-4">Assessment Subject</th>
+                  <th class="py-2.5 px-3">Board Area</th>
+                  <th class="py-2.5 px-3 text-center">Takes</th>
+                  <th class="py-2.5 px-3 text-right">Latest Rating</th>
+                  <th class="py-2.5 px-3 text-right">Best Rating</th>
+                  <th class="py-2.5 px-3 text-right">Average</th>
+                  <th class="py-2.5 px-4 text-center no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="summary-sub-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: COMPLETE SCORE HISTORY -->
+      <section id="view-history" class="hidden space-y-5">
+        <div class="formal-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest text-[#B48A3E] font-semibold">Examination Log</p>
+            <h2 class="font-serif-formal text-xl font-bold text-[#0F2342] mt-0.5">Recorded Scores &amp; Attempt History</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Every examination take across all core subjects and reinforcement drills is recorded for your account.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <label for="history-subject-filter" class="text-xs font-semibold text-slate-600">Subject:</label>
+            <select id="history-subject-filter" class="px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0F2342]">
+              <option value="all">All Subjects &amp; Reinforcement Exams</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="formal-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-[#0F2342] text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">Take #</th>
+                  <th class="py-3 px-4">Subject</th>
+                  <th class="py-3 px-3">Date &amp; Time</th>
+                  <th class="py-3 px-3 text-center">Answered</th>
+                  <th class="py-3 px-3 text-right">Raw Score</th>
+                  <th class="py-3 px-3 text-right">Board Rating</th>
+                  <th class="py-3 px-3 text-right">Attempted Acc.</th>
+                  <th class="py-3 px-3 text-center">Remarks</th>
+                  <th class="py-3 px-4 text-center">Review</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="history-empty" class="hidden p-10 text-center text-slate-500 text-sm">
+            No examination attempts recorded yet. Select a subject from <strong>Subjects</strong> to begin.
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: TAKER MESSAGES -->
+      <section id="view-chat" class="hidden space-y-4">
+        <div class="formal-card overflow-hidden border-t-4 border-t-[#0F2342] grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-12.5rem)] min-h-[500px] max-h-[780px]">
+          <div id="taker-chat-sidebar" class="lg:col-span-4 border-r border-slate-200 flex flex-col bg-white min-h-0">
+            <div class="bg-[#0F2342] text-white px-4 py-3 shrink-0 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="messages-square" class="w-4 h-4 text-[#E2C27D] shrink-0"></i>
+                <h2 class="font-serif-formal text-sm font-bold truncate">Portal Messenger</h2>
+              </div>
+              <span id="taker-chat-count" class="text-[11px] text-[#E2C27D] font-semibold shrink-0 tabular-nums">1 contact</span>
+            </div>
+
+            <div class="p-3 border-b border-slate-200 bg-slate-50/70 space-y-2.5 shrink-0">
+              <div class="inline-flex w-full rounded-md border border-slate-300 bg-white p-0.5">
+                <button type="button" data-taker-chat-filter="all" class="taker-chat-filter-btn flex-1 px-2 py-1.5 text-[11px] font-semibold rounded bg-[#0F2342] text-white transition">All</button>
+                <button type="button" data-taker-chat-filter="admin" class="taker-chat-filter-btn flex-1 px-2 py-1.5 text-[11px] font-semibold rounded text-slate-600 hover:text-[#0F2342] transition">Admin</button>
+                <button type="button" data-taker-chat-filter="takers" class="taker-chat-filter-btn flex-1 px-2 py-1.5 text-[11px] font-semibold rounded text-slate-600 hover:text-[#0F2342] transition">Fellow Takers</button>
+              </div>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="taker-chat-search" type="text" placeholder="Search admin or fellow examinees..." class="w-full pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              </div>
+            </div>
+
+            <div id="taker-chat-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 chat-scroll">
+              <div class="p-6 text-center text-xs text-slate-400">Loading contacts...</div>
+            </div>
+          </div>
+
+          <div id="taker-chat-main" class="hidden lg:flex lg:col-span-8 flex-col bg-[#F8FAFD] min-h-0">
+            <div class="bg-[#0F2342] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+              <div class="flex items-center gap-3 min-w-0">
+                <button id="taker-chat-back-btn" type="button" class="lg:hidden min-h-[36px] min-w-[36px] p-1.5 rounded bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0" aria-label="Back to contacts">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+                <div id="taker-chat-peer-avatar" class="w-9 h-9 rounded-full bg-[#1E3A5F] border border-[#B48A3E] text-[#E2C27D] text-xs font-bold flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-4 h-4 text-[#E2C27D]"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 id="taker-chat-peer-name" class="font-serif-formal text-sm sm:text-base font-bold truncate">Portal Administrator</h3>
+                  <p id="taker-chat-peer-meta" class="text-[11px] text-slate-300 truncate">Direct real-time messaging for exam inquiries &amp; review guidance</p>
+                </div>
+              </div>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-[11px] text-emerald-300 font-medium shrink-0">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Chat
+              </span>
+            </div>
+
+            <div id="taker-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-[#F8FAFD] chat-scroll">
+              <div class="text-center text-xs text-slate-400 py-8">Loading messages...</div>
+            </div>
+
+            <form id="taker-chat-form" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 shrink-0">
+              <input id="taker-chat-input" type="text" autocomplete="off" maxlength="1000" placeholder="Type your message to Portal Administrator..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              <button id="taker-chat-send-btn" type="submit" class="min-h-[42px] px-4 sm:px-5 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-md transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: TAKER PROFILE -->
+      <section id="view-profile" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-4 formal-card overflow-hidden">
+            <div class="gold-rule"></div>
+            <div class="p-6 text-center border-b border-slate-200 bg-slate-50/70">
+              <div id="profile-avatar-initials" class="w-16 h-16 mx-auto rounded-full bg-[#0F2342] border-2 border-[#B48A3E] text-[#E2C27D] font-serif-formal text-xl font-bold flex items-center justify-center shadow-sm">MT</div>
+              <h2 id="profile-card-name" class="font-serif-formal text-lg font-bold text-[#0F2342] mt-3"></h2>
+              <p id="profile-card-id" class="text-xs font-semibold text-[#B48A3E] tabular-nums mt-0.5"></p>
+              <p id="profile-card-email" class="text-xs text-slate-500 mt-1 break-all"></p>
+              <span id="profile-card-target" class="inline-block mt-3 px-3 py-1 rounded-full bg-[#EEF3FA] border border-[#D4DFEE] text-[#0F2342] text-xs font-semibold"></span>
+            </div>
+            <div class="p-5 space-y-3 text-xs">
+              <div class="flex justify-between gap-2"><span class="text-slate-500">School / Review Center</span><span id="profile-card-school" class="font-semibold text-slate-800 text-right"></span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500">Contact Number</span><span id="profile-card-phone" class="font-semibold text-slate-800 text-right"></span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500">Total Exam Takes</span><span id="profile-card-takes" class="font-bold text-[#0F2342] tabular-nums">0</span></div>
+              <div class="flex justify-between gap-2"><span class="text-slate-500">Current GWA</span><span id="profile-card-gwa" class="font-bold text-[#0F2342] tabular-nums">—</span></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-8 formal-card overflow-hidden">
+            <div class="bg-[#0F2342] text-white px-6 py-4">
+              <p class="text-[10px] uppercase tracking-widest text-[#E2C27D] font-semibold">Examinee Information</p>
+              <h3 class="font-serif-formal text-base sm:text-lg font-bold mt-0.5">Edit Profile Details</h3>
+            </div>
+
+            <form id="profile-edit-form" class="p-6 space-y-4">
+              <div id="profile-status-msg" class="hidden text-xs px-3.5 py-2.5 rounded border"></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prof-name" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+                  <input id="prof-name" type="text" required class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                </div>
+                <div>
+                  <label for="prof-target" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Target MTLE Exam</label>
+                  <select id="prof-target" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                    <option value="March 2026 MTLE">March 2026 MTLE</option>
+                    <option value="August 2026 MTLE">August 2026 MTLE</option>
+                    <option value="March 2027 MTLE">March 2027 MTLE</option>
+                    <option value="August 2027 MTLE">August 2027 MTLE</option>
+                    <option value="March 2028 MTLE">March 2028 MTLE</option>
+                    <option value="August 2028 MTLE">August 2028 MTLE</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="prof-school" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">School / Review Center</label>
+                  <input id="prof-school" type="text" placeholder="e.g., University / Review Center" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                </div>
+                <div>
+                  <label for="prof-phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Contact Number (Optional)</label>
+                  <input id="prof-phone" type="tel" placeholder="e.g., 09XX-XXX-XXXX" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+                </div>
+              </div>
+              <div>
+                <label for="prof-bio" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Review Goal / Personal Notes (Optional)</label>
+                <textarea id="prof-bio" rows="3" maxlength="300" placeholder="e.g., Target GWA 85%+, focusing on Clinical Chemistry & Hematology" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]"></textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Examinee ID (Assigned)</label>
+                  <input id="prof-examinee-id" type="text" disabled class="w-full px-3.5 py-2 text-sm bg-slate-100 border border-slate-200 rounded-md text-slate-600 tabular-nums">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Registered Email</label>
+                  <input id="prof-email" type="email" disabled class="w-full px-3.5 py-2 text-sm bg-slate-100 border border-slate-200 rounded-md text-slate-600">
+                </div>
+              </div>
+              <div class="pt-3 flex items-center justify-end gap-3">
+                <button id="profile-save-btn" type="submit" class="min-h-[44px] px-5 py-2.5 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-60 text-white text-sm font-semibold rounded-md transition flex items-center gap-2">
+                  <i data-lucide="save" class="w-4 h-4"></i>
+                  <span id="profile-save-label">Save Profile Changes</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <button id="floating-chat-btn" type="button" aria-label="Message Administrator" class="fixed bottom-5 right-5 z-30 w-13 h-13 px-4 py-3 rounded-full bg-[#0F2342] hover:bg-[#1E3A5F] text-white border-2 border-[#B48A3E] shadow-xl flex items-center gap-2 transition no-print">
+      <i data-lucide="message-circle" class="w-5 h-5 text-[#E2C27D]"></i>
+      <span class="text-xs font-semibold hidden sm:inline">Chat Admin</span>
+      <span id="floating-chat-badge" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none tabular-nums">0</span>
+    </button>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>MTLE Licensure Examination Preparation Portal • Aligned with RA 5527 &amp; PRC Board of Medical Technology</p>
+        <p class="tabular-nums">10 Core Subjects • 5 Reinforcement Exams • 1,800 Verified Assessment Items</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- ADMINISTRATOR PORTAL SHELL                                -->
+  <!-- ========================================================= -->
+  <div id="admin-shell" class="hidden min-h-screen flex-col">
+    <header class="bg-[#09172D] text-white border-b-2 border-[#B48A3E] sticky top-0 z-30 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-[#B48A3E] border border-[#E2C27D] flex items-center justify-center shrink-0">
+              <i data-lucide="shield" class="w-5 h-5 text-[#09172D]"></i>
+            </div>
+            <div class="truncate">
+              <p class="text-[10px] uppercase tracking-[0.18em] text-[#E2C27D] font-bold leading-none">Administration Console</p>
+              <h1 class="font-serif-formal text-sm sm:text-base font-bold truncate mt-0.5">MTLE Portal Records &amp; Monitoring</h1>
+            </div>
+          </div>
+
+          <nav class="hidden md:flex items-center gap-1 h-16">
+            <button type="button" data-admin-nav="admin-group" class="nav-btn active h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Admin Base</button>
+            <button type="button" data-admin-nav="admin-takers" class="nav-btn h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4"></i> Individual Takers</button>
+            <button type="button" data-admin-nav="admin-chat" class="nav-btn h-full px-4 text-sm font-medium text-slate-200 hover:text-white flex items-center gap-2">
+              <i data-lucide="messages-square" class="w-4 h-4"></i> Messages
+              <span id="admin-nav-chat-badge" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold leading-none tabular-nums">0</span>
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-slate-200">
+              <span id="admin-sync-dot" class="sync-dot bg-emerald-400"></span>
+              <span id="admin-sync-text">Live Sync</span>
+            </div>
+            <span class="hidden sm:inline-block px-2.5 py-1 rounded bg-[#B48A3E]/20 border border-[#B48A3E]/60 text-[#E2C27D] text-xs font-bold tracking-wider">ADMIN</span>
+            <button id="admin-logout-btn" type="button" class="min-h-[38px] px-3 py-1.5 text-xs font-medium text-slate-200 hover:text-white border border-slate-500 hover:border-slate-300 rounded transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Sign Out</span>
+            </button>
+            <button id="admin-mobile-menu-btn" type="button" class="md:hidden min-h-[38px] min-w-[38px] p-1.5 text-slate-200 hover:text-white border border-slate-600 rounded flex items-center justify-center" aria-label="Toggle Admin Menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-mobile-nav" class="hidden md:hidden pb-3 pt-2 border-t border-slate-700 space-y-1.5">
+          <button type="button" data-admin-nav="admin-group" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-white bg-white/10 flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Admin Base</button>
+          <button type="button" data-admin-nav="admin-takers" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center gap-2"><i data-lucide="clipboard-list" class="w-4 h-4"></i> Individual Takers</button>
+          <button type="button" data-admin-nav="admin-chat" class="w-full text-left px-3 py-2 rounded text-sm font-medium text-slate-200 hover:bg-white/10 flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2"><i data-lucide="messages-square" class="w-4 h-4"></i> Messages</span>
+            <span id="admin-mobile-chat-badge" class="hidden px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold tabular-nums">0</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <div id="admin-control-bar" class="formal-card p-4 sm:p-5 border-l-4 border-l-[#B48A3E] flex flex-col lg:flex-row lg:items-center justify-between gap-4 no-print">
+        <div>
+          <p class="text-[10px] uppercase tracking-widest text-[#B48A3E] font-bold">Target MTLE Cohort Filter</p>
+          <h2 class="font-serif-formal text-lg font-bold text-[#0F2342]">Examinee Performance Monitoring</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="admin-target-filter" class="px-3 py-2 text-xs sm:text-sm font-semibold border border-slate-300 rounded-md bg-white text-[#0F2342] focus:outline-none focus:border-[#0F2342]">
+            <option value="all">All Target MTLE Batches</option>
+          </select>
+          <div class="inline-flex rounded-md border border-slate-300 bg-slate-50 p-0.5">
+            <button type="button" id="admin-mode-latest-btn" class="px-3 py-1.5 text-xs font-semibold rounded bg-[#0F2342] text-white">Latest Take</button>
+            <button type="button" id="admin-mode-best-btn" class="px-3 py-1.5 text-xs font-semibold rounded text-slate-600 hover:text-[#0F2342]">Best Take</button>
+          </div>
+          <button id="admin-export-csv-btn" type="button" class="px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-md flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <section id="view-admin-group" class="space-y-6">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+          <div class="formal-card p-4 border-t-2 border-t-[#0F2342]"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Registered Takers</p><p id="adm-kpi-takers" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-1">0</p><p id="adm-kpi-cohort-label" class="text-[11px] text-slate-500 truncate mt-0.5">All Batches</p></div>
+          <div class="formal-card p-4 border-t-2 border-t-[#1E3A5F]"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Active Takers</p><p id="adm-kpi-active" class="text-2xl font-bold text-[#1E3A5F] tabular-nums mt-1">0</p><p class="text-[11px] text-slate-500 mt-0.5">With ≥ 1 exam take</p></div>
+          <div class="formal-card p-4 border-t-2 border-t-[#B48A3E]"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Total Exam Takes</p><p id="adm-kpi-takes" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-1">0</p><p class="text-[11px] text-slate-500 mt-0.5">Submitted attempts</p></div>
+          <div class="formal-card p-4 border-t-2 border-t-emerald-600"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Group Avg GWA</p><p id="adm-kpi-gwa" class="text-2xl font-bold text-[#0F2342] tabular-nums mt-1">—</p><p class="text-[11px] text-slate-500 mt-0.5">Across active takers</p></div>
+          <div class="formal-card p-4 border-t-2 border-t-emerald-700 col-span-2 sm:col-span-1"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Group Pass Rate</p><p id="adm-kpi-passrate" class="text-2xl font-bold text-emerald-700 tabular-nums mt-1">—</p><p class="text-[11px] text-slate-500 mt-0.5">GWA ≥ 75.00%</p></div>
+        </div>
+
+        <div class="formal-card overflow-hidden border-t-4 border-t-[#B48A3E]">
+          <div class="bg-[#0F2342] text-white px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <i data-lucide="users" class="w-4 h-4 text-[#E2C27D] shrink-0"></i>
+              <h3 class="text-xs font-bold uppercase tracking-wider truncate">Registered Takers Directory (Admin Base)</h3>
+              <span id="admin-base-takers-count" class="px-2 py-0.5 rounded-full bg-[#B48A3E]/25 border border-[#B48A3E]/60 text-[#E2C27D] text-[10px] font-bold tabular-nums shrink-0">0 takers</span>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <div class="relative flex-1 sm:w-60">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                <input id="admin-base-takers-search" type="text" placeholder="Filter takers by name, ID, email..." class="w-full pl-8 pr-3 py-1.5 text-xs text-slate-900 bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#B48A3E]/40">
+              </div>
+              <button id="admin-base-goto-takers-btn" type="button" class="px-2.5 py-1.5 rounded bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-[#E2C27D] whitespace-nowrap transition">Full Filter</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[380px] overflow-y-auto chat-scroll">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-4">Examinee</th><th class="py-2.5 px-3">School / Review Center</th><th class="py-2.5 px-3">Target MTLE</th><th class="py-2.5 px-3 text-center">Takes</th><th class="py-2.5 px-3 text-right">GWA</th><th class="py-2.5 px-3 text-center">Status</th><th class="py-2.5 px-4 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-base-takers-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="admin-base-takers-empty" class="hidden py-8 text-center text-xs text-slate-400">No registered takers match the current cohort or search filter.</div>
+        </div>
+
+        <div class="formal-card overflow-hidden">
+          <div class="bg-[#0F2342] text-white px-5 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider">Cohort Summary by Target MTLE Exam Date</h3>
+            <span class="text-[11px] text-[#E2C27D]">Click any batch to filter</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">Target MTLE Batch</th><th class="py-3 px-3 text-center">Takers</th><th class="py-3 px-3 text-center">Active</th><th class="py-3 px-3 text-center">Total Takes</th><th class="py-3 px-3 text-right">Group Avg GWA</th><th class="py-3 px-3 text-center">On Track / Passed (≥75%)</th><th class="py-3 px-3 text-center">MLT Range (70–74.9%)</th><th class="py-3 px-3 text-center">Below 70%</th>
+                </tr>
+              </thead>
+              <tbody id="admin-cohort-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-7 formal-card overflow-hidden">
+            <div class="bg-[#0F2342] text-white px-5 py-3 flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider">Group Performance Across 6 PRC Board Subjects</h3>
+              <span class="text-[11px] text-[#E2C27D]">Passing: 75.00%</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                    <th class="py-3 px-4">Board Subject</th><th class="py-3 px-3 text-right">Weight</th><th class="py-3 px-3 text-center">Takers</th><th class="py-3 px-3 text-right">Group Avg</th><th class="py-3 px-3 text-right">Pass Rate</th><th class="py-3 px-3 text-center">&lt;50% Floor</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-board-tbody" class="divide-y divide-slate-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 formal-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Cohort Board Rating Profile</h3>
+              <span class="text-[11px] text-slate-500">Dashed: 75% Pass / 50% Floor</span>
+            </div>
+            <div class="relative h-72"><canvas id="admin-group-chart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="formal-card overflow-hidden">
+          <div class="bg-slate-100 border-b border-slate-200 px-5 py-3 flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Group Performance by Individual Subject (10 Assessments)</h3>
+            <span class="text-[11px] text-slate-500">Aggregated across selected Target MTLE cohort</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-4">Subject</th><th class="py-2.5 px-3 text-center">Unique Takers</th><th class="py-2.5 px-3 text-center">Total Takes</th><th class="py-2.5 px-3 text-right">Group Mean</th><th class="py-2.5 px-3 text-right">Highest</th><th class="py-2.5 px-3 text-right">Lowest</th><th class="py-2.5 px-3 text-right">Pass Rate (≥75%)</th>
+                </tr>
+              </thead>
+              <tbody id="admin-sub-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-admin-takers" class="hidden space-y-5">
+        <div class="formal-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="admin-taker-search" type="text" placeholder="Search examinee by name, ID, email, or school..." class="w-full pl-9 pr-3.5 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#0F2342]">
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="admin-status-filter" class="text-xs font-semibold text-slate-600">Status:</label>
+            <select id="admin-status-filter" class="px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-md bg-white focus:outline-none focus:border-[#0F2342]">
+              <option value="all">All Statuses</option>
+              <option value="PASSED">Passed (Official)</option>
+              <option value="PRELIMINARY">Preliminary (In Progress)</option>
+              <option value="MLT">MLT Eligible</option>
+              <option value="FAILED">Failed</option>
+              <option value="INCOMPLETE">No Takes Yet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="formal-card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-[#0F2342] text-white text-[11px] uppercase tracking-wider">
+                  <th class="py-3 px-4">Examinee</th><th class="py-3 px-3">School / Review Center</th><th class="py-3 px-3">Target MTLE</th><th class="py-3 px-3 text-center">Takes</th><th class="py-3 px-3 text-center">Subjects</th><th class="py-3 px-3 text-right">GWA</th><th class="py-3 px-3 text-center">Status</th><th class="py-3 px-4 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-takers-tbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+          <div id="admin-takers-empty" class="hidden p-10 text-center text-slate-500 text-sm">No examinees match your current filter.</div>
+        </div>
+      </section>
+
+      <section id="view-admin-chat" class="hidden">
+        <div class="formal-card overflow-hidden border-t-4 border-t-[#0F2342] grid grid-cols-1 lg:grid-cols-12 h-[calc(100vh-11.5rem)] min-h-[500px] max-h-[780px]">
+          <aside id="admin-chat-sidebar" class="lg:col-span-4 border-r border-slate-200 flex flex-col bg-white overflow-hidden">
+            <div class="p-3.5 bg-slate-50 border-b border-slate-200 space-y-2.5 shrink-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-[#0F2342]">Examinee Conversations</h3>
+                <span id="admin-chat-count" class="text-[11px] text-slate-500 tabular-nums">0 takers</span>
+              </div>
+              <input id="admin-chat-search" type="text" placeholder="Search taker or target MTLE..." class="w-full px-3 py-1.5 text-xs border border-slate-300 rounded-md focus:outline-none focus:border-[#0F2342]">
+            </div>
+            <div id="admin-chat-list" class="flex-1 overflow-y-auto divide-y divide-slate-100 chat-scroll"></div>
+          </aside>
+
+          <div id="admin-chat-main" class="hidden lg:flex lg:col-span-8 flex-col bg-[#F8FAFD] overflow-hidden">
+            <div id="admin-chat-header" class="bg-[#0F2342] text-white px-4 sm:px-5 py-3 flex items-center justify-between gap-3 shrink-0">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <button id="admin-chat-back-btn" type="button" class="lg:hidden p-1.5 text-slate-200 hover:text-white rounded border border-slate-600"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                <div class="min-w-0">
+                  <p id="admin-chat-peer-name" class="font-serif-formal text-sm sm:text-base font-bold truncate">Select an examinee</p>
+                  <p id="admin-chat-peer-meta" class="text-[11px] text-slate-300 truncate">Choose a taker from the list to view or send messages</p>
+                </div>
+              </div>
+              <button id="admin-chat-view-record-btn" type="button" class="hidden px-3 py-1.5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold rounded transition shrink-0">View Record</button>
+            </div>
+
+            <div id="admin-chat-messages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 chat-scroll">
+              <div class="h-full flex flex-col items-center justify-center text-center text-slate-400 text-xs p-6">
+                <i data-lucide="message-square" class="w-8 h-8 mb-2 opacity-50"></i>
+                <p>Select an examinee from the left panel to start messaging.</p>
+              </div>
+            </div>
+
+            <form id="admin-chat-form" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 shrink-0">
+              <input id="admin-chat-input" type="text" disabled autocomplete="off" maxlength="1000" placeholder="Select an examinee to reply..." class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-md disabled:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-[#0F2342]/20 focus:border-[#0F2342]">
+              <button id="admin-chat-send-btn" type="submit" disabled class="min-h-[42px] px-4 sm:px-5 py-2 bg-[#0F2342] hover:bg-[#1E3A5F] disabled:opacity-50 text-white text-xs sm:text-sm font-semibold rounded-md transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Send</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4 no-print">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>MTLE Preparation Portal — Administrator Console</p>
+        <p class="tabular-nums">Real-Time Cloud Sync Enabled</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js";
+    import {
+      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut,
+      onAuthStateChanged, updateProfile, setPersistence, browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, collection, addDoc, query, where, orderBy,
+      onSnapshot, serverTimestamp, increment
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCs_zo4eJdBpwhxKmcP-CquFBl331EyzEs",
+      authDomain: "mtle-simulator-2026.firebaseapp.com",
+      projectId: "mtle-simulator-2026",
+      storageBucket: "mtle-simulator-2026.firebasestorage.app",
+      messagingSenderId: "799611016783",
+      appId: "1:799611016783:web:790e0cb470993d36a87c3a",
+      measurementId: "G-26B70J566W"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    try { getAnalytics(firebaseApp); } catch (_) {}
+    const auth = getAuth(firebaseApp);
+    const db = getFirestore(firebaseApp);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    const ADMIN_USERNAME = 'ADMIN';
+    const ADMIN_AUTH_EMAIL = 'admin@mtle-portal.local';
+    const ADMIN_DEFAULT_PASS = 'ADMIN01';
+
+    function isAdminFirebaseUser(firebaseUser) {
+      return Boolean(firebaseUser && (firebaseUser.email || '').toLowerCase() === ADMIN_AUTH_EMAIL);
+    }
+
+    const BOARD_CLUSTER_MAP = {
+      cc: 'clinical_chemistry',
+      mp: 'microbiology_parasitology',
+      cm: 'clinical_microscopy',
+      hema: 'hematology',
+      bbis: 'blood_banking_serology',
+      htmle: 'htmle'
+    };
+
+    // =========================================================================
+    // EMBEDDED VERIFIED QUESTION BANK (10 CORE + 5 REINFORCEMENT = 1,800 ITEMS)
+    // =========================================================================
+    const EXAM_BANK = {
+      cc1: { meta: { id: "cc1", file: "Clinical_Chemistry_1_Assessment.pdf", name: "Clinical Chemistry 1", shortName: "Clin. Chem. 1", boardGroup: "cc", boardGroupName: "Clinical Chemistry", boardWeight: 20, subWeight: 10, isMajor: true, day: "Day 1", schedule: "8:00 AM – 10:00 AM", expected: 100 }, questions: [{"num":1,"q":"A phlebotomist is about to draw multiple tubes from a patient for a chemistry panel, coagulation study, and blood culture. Following the CLSI order of draw, which tube should be collected first?","choices":{"A":"Red-top","B":"Light blue-top","C":"Blood culture bottle","D":"Lavender-top"},"ans":"C"},{"num":2,"q":"A patient's serum sample was left standing uncapped on the bench for two hours before analysis. Which analyte result is most likely to be falsely decreased because of this pre-analytical error?","choices":{"A":"Urea","B":"Total CO2","C":"Chloride","D":"Sodium"},"ans":"B"},{"num":3,"q":"Which type of interference is produced when hemoglobin is released into serum following in-vitro red cell lysis?","choices":{"A":"Icterus","B":"Turbidity","C":"Lipemia","D":"Hemolysis"},"ans":"D"},{"num":4,"q":"In Beer's Law, absorbance is directly proportional to which two variables?","choices":{"A":"pH and ionic strength","B":"Concentration and path length","C":"Flow rate and pressure","D":"Wavelength and temperature"},"ans":"B"},{"num":5,"q":"A spectrophotometer's monochromator is used primarily to accomplish which function?","choices":{"A":"Convert light energy to electrical energy","B":"Isolate a specific wavelength of light","C":"Regulate the temperature of the cuvette","D":"Amplify the detector signal"},"ans":"B"},{"num":6,"q":"Which chromatographic technique separates analytes primarily based on their molecular size as they pass through a porous gel matrix?","choices":{"A":"Ion-exchange chromatography","B":"Gas chromatography","C":"Gel filtration chromatography","D":"Affinity chromatography"},"ans":"C"},{"num":7,"q":"In protein electrophoresis, migration of charged particles toward the electrode of opposite charge occurs mainly under the influence of which force?","choices":{"A":"Capillary action","B":"An applied electric field","C":"Centrifugal force","D":"Osmotic pressure"},"ans":"B"},{"num":8,"q":"A competitive immunoassay is being used to measure a low-molecular-weight hormone. As the concentration of the patient's hormone increases, what happens to the signal generated by the labeled antigen?","choices":{"A":"The signal increases proportionally","B":"The signal remains constant","C":"The signal decreases","D":"The signal becomes undetectable"},"ans":"C"},{"num":9,"q":"Which statement best differentiates a sandwich (two-site) immunoassay from a competitive immunoassay?","choices":{"A":"Sandwich assays cannot use enzyme labels","B":"Sandwich assays are only used for small haptens","C":"Competitive assays require two different antibodies binding simultaneously","D":"Sandwich assays produce a signal that is directly proportional to analyte concentration"},"ans":"D"},{"num":10,"q":"A point-of-care glucose meter uses an electrochemical biosensor. Which enzyme is most commonly immobilized on the test strip to generate the measured current?","choices":{"A":"Lactate dehydrogenase","B":"Alkaline phosphatase","C":"Glucose oxidase","D":"Hexokinase"},"ans":"C"}] },
+      cc_reinf: {
+        meta: {
+          id: "cc_reinf",
+          file: "Clinical_Chemistry_Reinforcement.pdf",
+          name: "Clinical Chemistry Reinforcement",
+          shortName: "CC Reinforcement",
+          boardGroup: "cc",
+          boardGroupName: "Clinical Chemistry",
+          boardWeight: 20,
+          subWeight: 0,
+          isMajor: true,
+          isReinforcement: true,
+          day: "Day 1",
+          schedule: "Reinforcement Drill",
+          expected: 200
+        },
+        questions: [
+          { num: 1, q: "Following overnight fasting, hypoglycemia in non-diabetic adults is defined as a glucose of:", choices: { A: "≤ 70 mg/dL (≤ 3.9 mmol/L)", B: "≤ 60 mg/dL (≤ 3.3 mmol/L)", C: "≤ 55 mg/dL (≤ 3.0 mmol/L)", D: "≤ 45 mg/dL (≤ 2.5 mmol/L)" }, ans: "C" },
+          { num: 2, q: "The preparation of a patient for standard glucose tolerance testing should include:", choices: { A: "a high carbohydrate diet for 3 days", B: "a low carbohydrate diet for 3 days", C: "fasting for 48 hours prior to testing", D: "bed rest for 3 days" }, ans: "A" },
+          { num: 3, q: "A healthy person with a blood glucose of 80 mg/dL (4.4 mmol/L) would have a simultaneously determined cerebrospinal fluid glucose value of:", choices: { A: "25 mg/dL (1.4 mmol/L)", B: "50 mg/dL (2.3 mmol/L)", C: "100 mg/dL (5.5 mmol/L)", D: "150 mg/dL (8.3 mmol/L)" }, ans: "B" },
+          { num: 4, q: "Which of these 2-hour postprandial glucose values demonstrates unequivocal hyperglycemia diagnostic for diabetes mellitus?", choices: { A: "160 mg/dL (8.8 mmol/L)", B: "170 mg/dL (9.4 mmol/L)", C: "180 mg/dL (9.9 mmol/L)", D: "200 mg/dL (11.0 mmol/L)" }, ans: "D" },
+          { num: 5, q: "The conversion of glucose or other hexoses into lactate or pyruvate is called:", choices: { A: "glycogenesis", B: "glycogenolysis", C: "gluconeogenesis", D: "glycolysis" }, ans: "D" },
+          { num: 111, q: "Specimens from a patient with chronic lung disease show the following results. These results indicate:", choices: { A: "metabolic compensation by renal retention of bicarbonate", B: "metabolic compensation by renal excretion of bicarbonate", C: "respiratory compensation by retention of CO2", D: "combined retention by excretion of CO2" }, ans: "A", table: { headers: ["Test", "Result"], rows: [["Serum electrolytes — bicarbonate", "39 mEq/L (39 mmol/L)"], ["Arterial blood — pH", "7.32"], ["Arterial blood — pCO2", "78 mm Hg"], ["Arterial blood — pO2", "59 mm Hg"]] } },
+          { num: 112, q: "A serum sample from an unconscious patient in the emergency department has the following laboratory results. This indicates the need to investigate for:", choices: { A: "chronic respiratory disease", B: "milk-alkali syndrome", C: "methanol or other organic poisoning", D: "renal compensation for respiratory alkalosis" }, ans: "C", table: { headers: ["Analyte", "Result", "Reference Range"], rows: [["Na", "137 mEq/L (139 mmol/L)", "—"], ["Glucose", "100 mg/dL", "—"], ["BUN", "18 mg/dL", "—"], ["Anion gap", "19", "<12"], ["Osmolality", "301 mOsm/kg", "285–295"]] } },
+          { num: 114, q: "Arterial blood that is collected in a heparinized syringe but exposed to room air would be most consistent with the changes in which of the specimens shown in this table?", choices: { A: "specimen a", B: "specimen b", C: "specimen c", D: "specimen d" }, ans: "A", table: { headers: ["Specimen", "pO2", "pCO2", "pH"], rows: [["a", "elevated", "decreased", "elevated"], ["b", "decreased", "elevated", "decreased"], ["c", "unchanged", "elevated", "unchanged"], ["d", "decreased", "decreased", "decreased"]] } },
+          { num: 133, q: "A patient has the thyroid profile results shown in this table. This patient most probably has:", choices: { A: "hyperthyroidism", B: "hypothyroidism", C: "a normal thyroid", D: "Graves disease" }, ans: "B", table: { headers: ["Test", "Result"], rows: [["Total T4", "decreased"], ["Free T4", "decreased"], ["Thyroid peroxidase antibody", "positive"], ["TSH", "increased"]] } },
+          { num: 137, q: "Which set of results shown in the table is consistent with primary hypothyroidism (e.g., Hashimoto thyroiditis)?", choices: { A: "result a", B: "result b", C: "result c", D: "result d" }, ans: "D", table: { headers: ["Result", "TSH", "Free T4", "Antithyroglobulin antibody"], rows: [["a", "decreased", "decreased", "positive"], ["b", "increased", "increased", "positive"], ["c", "normal", "decreased", "negative"], ["d", "increased", "decreased", "positive"]] } },
+          { num: 165, q: "Given the patient's chemistry results, which of them is erroneous?", choices: { A: "Serum Iron", B: "Thyroid Stimulating Hormone", C: "Acid Phosphatase", D: "Aldosterone" }, ans: "D", table: { headers: ["Analyte", "9 AM", "6 PM"], rows: [["Serum Iron", "67 mg/dL", "35 mg/dL"], ["Thyroid Stimulating Hormone", "21 mg/dL", "24 mg/dL"], ["Acid Phosphatase", "13.1 mg/dL", "16.4 mg/dL"], ["Aldosterone", "33.3 mg/dL", "41.1 mg/dL"]] } },
+          { num: 166, q: "The laboratory received and accepted a sample with a reddish serum. Which of the following results is reliable?", choices: { A: "Serum Iron", B: "Lactate Dehydrogenase", C: "Fasting Blood Sugar", D: "All are reliable test results" }, ans: "C", table: { headers: ["Result", "Value"], rows: [["Fasting Blood Sugar", "307.54 mg/dL (NV: 70–100 mg/dL)"], ["Lactate Dehydrogenase", "318.23 U/L (NV: 140–280 U/L)"], ["Serum Iron", "269.99 mcg/dL (NV: 60–170 mcg/dL)"]] } },
+          { num: 167, q: "Two healthy students, Meme (22F) and Rene (23M), both with normal BMI, went to the laboratory to have their blood chemistry tested. Which of the results is erroneous?", choices: { A: "BUN", B: "Uric Acid", C: "Creatinine", D: "High Density Lipoproteins" }, ans: "A", table: { headers: ["Analyte", "Girl", "Boy"], rows: [["BUN", "33.0 mg/dL", "35.9 mg/dL"], ["Uric Acid", "4.3 mg/dL", "3.8 mg/dL"], ["Creatinine", "0.77 mg/dL", "1.1 mg/dL"], ["High Density Lipoproteins", "42 mg/dL", "40 mg/dL"]] } }
+        ]
+      },
+      ua_reinf: {
+        meta: {
+          id: "ua_reinf",
+          file: "Clinical_Microscopy_Reinforcement.pdf",
+          name: "Clinical Microscopy: Urinalysis Reinforcement",
+          shortName: "CM Urinalysis Reinf.",
+          boardGroup: "cm",
+          boardGroupName: "Clinical Microscopy",
+          boardWeight: 10,
+          subWeight: 0,
+          isMajor: false,
+          isReinforcement: true,
+          day: "Day 1",
+          schedule: "Reinforcement Drill",
+          expected: 100
+        },
+        questions: [
+          { num: 1, q: "Which of the following conditions can trigger the RAA system? (1) hypertension, (2) hypotension, (3) hypervolemia, (4) hypovolemia, (5) hypernatremia, (6) hyponatremia", choices: { A: "1, 3, 5", B: "1, 4, 6", C: "2, 4, 5", D: "2, 4, 6" }, ans: "D" },
+          { num: 2, q: "Which of the following urinary parameters are measured to evaluate renal concentrating ability of the tubules?", choices: { A: "color and volume", B: "sodium and chloride", C: "urea and creatinine", D: "osmolality and specific gravity" }, ans: "D" },
+          { num: 10, q: "A urine sample was measured by a urinometer and resulted to 1.030 sp gr. Calibration temp: 20°C. Urine temp: 23°C. Contains 1 g/dL glucose. Calculate the corrected specific gravity.", choices: { A: "1.025", B: "1.026", C: "1.027", D: "1.028" }, ans: "C" }
+        ]
+      },
+      obf_reinf: {
+        meta: {
+          id: "obf_reinf",
+          file: "Clinical_Microscopy_Reinforcement.pdf",
+          name: "Clinical Microscopy: Other Body Fluids Reinforcement",
+          shortName: "CM Body Fluids Reinf.",
+          boardGroup: "cm",
+          boardGroupName: "Clinical Microscopy",
+          boardWeight: 10,
+          subWeight: 0,
+          isMajor: false,
+          isReinforcement: true,
+          day: "Day 1",
+          schedule: "Reinforcement Drill",
+          expected: 100
+        },
+        questions: [
+          { num: 1, q: "CSF tube intended for _______________ tests are least likely to be contaminated by a bloody tap at collection:", choices: { A: "Chemistry", B: "Serology", C: "Microbiology", D: "Hematology" }, ans: "D" },
+          { num: 2, q: "All of the following are indications for CSF analysis except:", choices: { A: "multiple myeloma", B: "subarachnoid hemorrhage", C: "metastatic malignancy", D: "meningitis" }, ans: "A" },
+          { num: 3, q: "Clot formation in CSF may be present in which of the following cases?", choices: { A: "Tuberculous meningitis", B: "Froin's syndrome", C: "Traumatic tap collection", D: "All of the choices" }, ans: "D" }
+        ]
+      },
+      hema_reinf: {
+        meta: {
+          id: "hema_reinf",
+          file: "Hematology_Reinforcement_Key_From_PDF (1).pdf",
+          name: "Hematology Reinforcement",
+          shortName: "Hema Reinforcement",
+          boardGroup: "hema",
+          boardGroupName: "Hematology",
+          boardWeight: 20,
+          subWeight: 0,
+          isMajor: true,
+          isReinforcement: true,
+          day: "Day 2",
+          schedule: "Reinforcement Drill",
+          expected: 200
+        },
+        questions: [
+          { num: 1, q: "The following are veins that can be used in obtaining whole blood via venipuncture, except: I. Veins on the Antecubital fossa II. Veins on the dorsal surface of hands III. Veins on the heel in adults IV. Veins on the feet, ankles, and/or legs", choices: { A: "One of these", B: "Two of these", C: "Three of these", D: "None of these" }, ans: "A" },
+          { num: 2, q: "Routine venipuncture uses __-gauge needles which are ______ long for adults", choices: { A: "23 – 1”", B: "22 – 1.5”", C: "21 – 1”", D: "20 – 1.5”" }, ans: "C" },
+          { num: 20, q: "Which set of results indicates that an error in measurement has occurred?", choices: { A: "Set A", B: "Set B", C: "Set C", D: "Set D" }, ans: "B", table: { headers: ["Set", "RBC (×10¹²/L)", "Hemoglobin (g/dL)", "Hematocrit (%)"], rows: [["A", "2.50", "7.6", "22.9"], ["B", "2.75", "9.5", "24.8"], ["C", "3.40", "10.0", "31.0"], ["D", "3.75", "11.1", "34.0"]] } },
+          { num: 187, q: "In substitution studies, the patient shows the following results. Identify the factor deficient:", choices: { A: "V", B: "VII", C: "IX", D: "XI" }, ans: "B", table: { headers: ["PT", "APTT", "TT", "Normal Plasma", "Adsorbed Plasma", "Aged Serum"], rows: [["ABN", "NORMAL", "NORMAL", "CORRECTED", "NOT CORRECTED", "CORRECTED"]] } },
+          { num: 188, q: "In substitution studies, the patient shows the following results. Identify the factor deficient:", choices: { A: "V", B: "VII", C: "IX", D: "XI" }, ans: "A", table: { headers: ["PT", "APTT", "TT", "Normal Plasma", "Adsorbed Plasma", "Aged Serum"], rows: [["ABN", "ABN", "NORMAL", "CORRECTED", "CORRECTED", "NOT CORRECTED"]] } },
+          { num: 189, q: "In substitution studies, the patient shows the following results. Identify the factor deficient if the patient is suffering from a thrombotic disorder:", choices: { A: "XII", B: "XI", C: "I", D: "Both a and b" }, ans: "A", table: { headers: ["PT", "APTT", "TT", "Normal Plasma", "Adsorbed Plasma", "Aged Serum"], rows: [["NORMAL", "ABN", "NORMAL", "CORRECTED", "CORRECTED", "CORRECTED"]] } }
+        ]
+      },
+      htmle_reinf: {
+        meta: {
+          id: "htmle_reinf",
+          file: "HTMLE_Reinforcement.pdf",
+          name: "Histopathology, MT Laws & Ethics Reinforcement",
+          shortName: "HTMLE Reinforcement",
+          boardGroup: "htmle",
+          boardGroupName: "Histopathologic Techniques, MT Laws & Ethics",
+          boardWeight: 10,
+          subWeight: 0,
+          isMajor: false,
+          isReinforcement: true,
+          day: "Day 2",
+          schedule: "Reinforcement Drill",
+          expected: 100
+        },
+        questions: [
+          { num: 1, q: "The clearing agent turns milky as soon as the tissue is placed in it due to:", choices: { A: "prolonged fixation", B: "incomplete dehydration", C: "prolonged staining", D: "incomplete infiltration" }, ans: "B" },
+          { num: 2, q: "An infant who is placed in an intensive care unit shall be subjected to Newborn Screening Test not later than:", choices: { A: "1 day", B: "3 days", C: "1 week", D: "1 month" }, ans: "C" },
+          { num: 3, q: "Which of the following is considered to be the most rapid fixative?", choices: { A: "Helly's fluid", B: "Carnoy's fluid", C: "Orth's fluid", D: "Zenker's fluid" }, ans: "B" }
+        ]
+      }
+    };
+
+    const BOARD_GROUPS = [
+      { id: 'cc',    name: 'Clinical Chemistry',                           weight: 20, isMajor: true,  day: 'Day 1', subjects: ['cc1', 'cc2'] },
+      { id: 'mp',    name: 'Microbiology & Parasitology',                  weight: 20, isMajor: true,  day: 'Day 1', subjects: ['bact', 'mvp'] },
+      { id: 'cm',    name: 'Clinical Microscopy',                          weight: 10, isMajor: false, day: 'Day 1', subjects: ['cm'] },
+      { id: 'hema',  name: 'Hematology',                                   weight: 20, isMajor: true,  day: 'Day 2', subjects: ['hema1', 'hema2'] },
+      { id: 'bbis',  name: 'Blood Banking & Serology',                     weight: 20, isMajor: true,  day: 'Day 2', subjects: ['bb', 'is'] },
+      { id: 'htmle', name: 'Histopathologic Techniques, MT Laws & Ethics', weight: 10, isMajor: false, day: 'Day 2', subjects: ['htmle'] }
+    ];
+
+    const SUBJECT_ORDER = ['cc1', 'cc2', 'bact', 'mvp', 'cm', 'hema1', 'hema2', 'bb', 'is', 'htmle'];
+    const REINFORCEMENT_ORDER = ['cc_reinf', 'ua_reinf', 'obf_reinf', 'hema_reinf', 'htmle_reinf'];
+    const ALL_EXAM_ORDER = [...SUBJECT_ORDER, ...REINFORCEMENT_ORDER];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return 'Just now';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return 'Just now';
+      return d.toLocaleString(undefined, { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function setSyncStatus(status, label) {
+      const colorMap = { synced: 'bg-emerald-400', syncing: 'bg-amber-400 sync-pulse', offline: 'bg-slate-400', error: 'bg-red-400' };
+      const dotCls = 'sync-dot ' + (colorMap[status] || colorMap.synced);
+      [['sync-status-dot', 'sync-status-text'], ['mobile-sync-dot', 'mobile-sync-text'], ['admin-sync-dot', 'admin-sync-text']].forEach(([dId, tId]) => {
+        const d = document.getElementById(dId), t = document.getElementById(tId);
+        if (d) d.className = dotCls;
+        if (t && label) t.textContent = label;
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = { info: 'bg-[#0F2342] text-white border-[#B48A3E]', success: 'bg-emerald-800 text-white border-emerald-500', warn: 'bg-amber-800 text-white border-amber-500' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-md border-l-4 shadow-lg text-xs sm:text-sm font-medium transition-opacity duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3600);
+    }
+
+    function openModal(title, bodyHtml, actions, maxWidthClass = 'max-w-lg') {
+      const box = document.getElementById('modal-box');
+      box.className = `bg-white border border-slate-300 rounded-lg ${maxWidthClass} w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden`;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      const actionsEl = document.getElementById('modal-actions');
+      actionsEl.innerHTML = '';
+      actions.forEach(act => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = act.className || 'px-4 py-2 text-xs sm:text-sm font-semibold rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50';
+        btn.textContent = act.label;
+        btn.addEventListener('click', () => { if (!act.keepOpen) closeModal(); if (act.onClick) act.onClick(); });
+        actionsEl.appendChild(btn);
+      });
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    const state = {
+      isAdmin: false,
+      user: null,
+      attempts: [],
+      view: 'subjects',
+      dayFilter: 'all',
+      summaryMode: 'latest',
+      historyFilter: 'all',
+      activeExam: null,
+      activeReview: null,
+      reviewFilter: 'all'
+    };
+
+    function getSubjectAttempts(subjectId) {
+      return state.attempts.filter(a => a.subjectId === subjectId);
+    }
+
+    function populateHistoryFilter() {
+      const sel = document.getElementById('history-subject-filter');
+      sel.innerHTML = '<option value="all">All Subjects &amp; Reinforcement Exams</option>' +
+        '<optgroup label="Core Subjects (10)">' +
+        SUBJECT_ORDER.filter(sid => EXAM_BANK[sid]).map(sid => `<option value="${sid}">${escapeHtml(EXAM_BANK[sid].meta.name)}</option>`).join('') +
+        '</optgroup>' +
+        '<optgroup label="Reinforcement Exams (5)">' +
+        REINFORCEMENT_ORDER.filter(sid => EXAM_BANK[sid]).map(sid => `<option value="${sid}">${escapeHtml(EXAM_BANK[sid].meta.name)}</option>`).join('') +
+        '</optgroup>';
+      sel.value = state.historyFilter;
+    }
+
+    function renderSubjectsDashboard() {
+      const grid = document.getElementById('subjects-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      ALL_EXAM_ORDER.forEach(sid => {
+        const obj = EXAM_BANK[sid];
+        if (!obj) return;
+        const m = obj.meta;
+        if (state.dayFilter === 'core' && m.isReinforcement) return;
+        if (state.dayFilter === 'reinforcement' && !m.isReinforcement) return;
+        if ((state.dayFilter === 'Day 1' || state.dayFilter === 'Day 2') && m.day !== state.dayFilter) return;
+
+        const attempts = getSubjectAttempts(sid);
+        const latest = attempts.length ? attempts[attempts.length - 1] : null;
+        const best = attempts.length ? Math.max(...attempts.map(a => a.boardRating)) : null;
+
+        let badgeHtml = '<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Not Yet Taken</span>';
+        if (latest) {
+          badgeHtml = latest.boardRating >= 75
+            ? `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">Passed (${latest.boardRating.toFixed(1)}%)</span>`
+            : `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Failed (${latest.boardRating.toFixed(1)}%)</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'formal-card p-5 flex flex-col justify-between gap-4 hover:border-[#1E3A5F] transition';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#0F2342] text-white">${escapeHtml(m.day)}</span>
+                ${m.isReinforcement ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-[#FBF6EB] text-[#8E6A29] border border-[#E6D2A7]">Reinforcement</span>' : ''}
+                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-[#EEF3FA] text-[#1E3A5F] border border-[#D4DFEE]">${escapeHtml(m.boardGroupName)}${m.isReinforcement ? '' : ' (' + m.boardWeight + '%)'}</span>
+              </div>
+              ${badgeHtml}
+            </div>
+            <h4 class="font-serif-formal text-base sm:text-lg font-bold text-[#0F2342]">${escapeHtml(m.name)}</h4>
+            <p class="text-xs text-slate-500 mt-1">${obj.questions.length} Multiple-Choice Items • ${escapeHtml(m.schedule)} • ${m.isReinforcement ? 'Supplementary Practice' : (m.isMajor ? 'Major Subject' : 'Minor Subject')}</p>
+            <div class="mt-4 grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded p-2.5 text-center">
+              <div><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Takes</p><p class="text-sm font-bold text-[#0F2342] tabular-nums">${attempts.length}</p></div>
+              <div class="border-x border-slate-200"><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Latest</p><p class="text-sm font-bold tabular-nums text-slate-400">${latest ? latest.boardRating.toFixed(2) + '%' : '—'}</p></div>
+              <div><p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold">Best</p><p class="text-sm font-bold tabular-nums text-slate-400">${best !== null ? best.toFixed(2) + '%' : '—'}</p></div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <button type="button" data-start-exam="${sid}" class="flex-1 py-2 px-3.5 bg-[#0F2342] hover:bg-[#1E3A5F] text-white text-xs sm:text-sm font-semibold rounded-md transition flex items-center justify-center gap-1.5">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              ${attempts.length > 0 ? 'Retake Exam' : 'Start Exam'}
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll('[data-start-exam]').forEach(btn => {
+        btn.addEventListener('click', () => startExam(btn.dataset.startExam));
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function navigateTo(viewName) {
+      state.view = viewName;
+      ['subjects', 'exam', 'review', 'summary', 'history', 'chat', 'profile'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+      });
+      if (viewName === 'subjects') renderSubjectsDashboard();
+      if (viewName === 'history') populateHistoryFilter();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function startExam(subjectId) {
+      const obj = EXAM_BANK[subjectId];
+      if (!obj) return;
+      state.activeExam = {
+        subjectId,
+        meta: obj.meta,
+        questions: obj.questions.map(q => ({ ...q })),
+        answers: {},
+        flagged: {},
+        currentIdx: 0,
+        elapsedSec: 0
+      };
+      document.getElementById('exam-badge-day').textContent = obj.meta.day;
+      document.getElementById('exam-badge-weight').textContent = obj.meta.isReinforcement ? 'Reinforcement Drill' : `${obj.meta.boardGroupName} (${obj.meta.boardWeight}%)`;
+      document.getElementById('exam-subject-title').textContent = obj.meta.name;
+      document.getElementById('exam-total-count').textContent = String(obj.questions.length);
+      navigateTo('exam');
+      renderExamQuestion();
+    }
+
+    function renderExamQuestion() {
+      const ex = state.activeExam;
+      if (!ex) return;
+      const q = ex.questions[ex.currentIdx];
+      document.getElementById('exam-q-number').textContent = `Item ${ex.currentIdx + 1} of ${ex.questions.length}`;
+      document.getElementById('exam-q-stem').textContent = q.q;
+      const mediaEl = document.getElementById('exam-q-media');
+      if (q.table) {
+        mediaEl.innerHTML = `<div class="overflow-x-auto"><table class="exam-table"><thead><tr>${q.table.headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${q.table.rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        mediaEl.classList.remove('hidden');
+      } else {
+        mediaEl.innerHTML = '';
+        mediaEl.classList.add('hidden');
+      }
+      const listEl = document.getElementById('exam-choices-list');
+      listEl.innerHTML = '';
+      Object.entries(q.choices).forEach(([letter, text]) => {
+        const isSel = ex.answers[ex.currentIdx] === letter;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `option-card w-full text-left p-3.5 sm:p-4 rounded-md border ${isSel ? 'selected' : 'border-slate-200 bg-white'} flex items-start gap-3`;
+        btn.innerHTML = `<span class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-xs font-bold border ${isSel ? 'bg-[#0F2342] text-white border-[#0F2342]' : 'bg-slate-50 text-slate-700 border-slate-300'}">${letter}</span><span class="text-sm sm:text-[15px] text-slate-800 leading-snug pt-0.5">${escapeHtml(text)}</span>`;
+        btn.addEventListener('click', () => {
+          ex.answers[ex.currentIdx] = letter;
+          document.getElementById('exam-answered-count').textContent = String(Object.keys(ex.answers).length);
+          renderExamQuestion();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('auth-loading-overlay').classList.add('hidden');
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.querySelectorAll('.day-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dayFilter = btn.dataset.dayFilter;
+          document.querySelectorAll('.day-filter-btn').forEach(b => {
+            const active = b.dataset.dayFilter === state.dayFilter;
+            b.className = `day-filter-btn px-3 py-1.5 text-xs font-semibold rounded transition ${active ? 'bg-[#0F2342] text-white' : 'text-slate-600 hover:text-[#0F2342]'}`;
+          });
+          renderSubjectsDashboard();
+        });
+      });
+      populateHistoryFilter();
+      renderSubjectsDashboard();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
